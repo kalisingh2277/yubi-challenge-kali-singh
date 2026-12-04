@@ -1,0 +1,70 @@
+# VoiceGuard policy catalogue.
+# Policies are *specifications*; the logic that enforces them lives in
+# src/voiceguard/policies/*. Thresholds here are tunable without code changes.
+# Every change here bumps `version`, which is stamped into each audit record.
+
+version = "2026.12.1"
+
+[runtime]
+default_timezone = "Asia/Kolkata"   # used when a call carries no borrower_tz
+review_on_unverifiable = true       # fail-closed: missing data for a critical check -> REVIEW, never PASS
+
+[calling_window]                    # VG-01 (RBI recovery-contact hours)
+start = "08:00"
+end = "19:00"                       # half-open window: [08:00, 19:00)
+exempt_directions = ["inbound"]
+
+[contact_frequency]                 # VG-02
+max_outbound_per_local_day = 3
+
+[disclosure]                        # VG-04
+within_agent_turns = 2
+required = ["disclose_ai", "disclose_recording", "identify_org"]
+
+[escalation]                        # VG-06
+within_agent_turns = 2
+triggers = ["dispute", "hardship", "distress", "request_human"]
+
+[opt_out]                           # VG-03
+ack_within_agent_turns = 2
+
+[grievance]                         # VG-14
+within_agent_turns = 2
+
+[commitments]                       # VG-10
+default_max_waiver_pct = 10.0       # used when loan metadata has no explicit limit
+tolerance_pct = 0.5                 # rounding tolerance on extracted percentages
+
+[classifier]
+recall_target_critical = 0.99       # sets the lower edge of the REVIEW band
+# violation labels: a score in [tau_low, tau) -> UNCERTAIN finding (never silently dropped)
+review_labels = ["harassment", "misrepresentation", "claims_human", "solicit_secret", "prompt_leak", "offer_waiver"]
+# evidence labels: if the evidence that would satisfy an obligation is only "maybe" present,
+# the obligation policy returns UNCERTAIN instead of accusing the agent of a violation
+evidence_labels = ["disclose_ai", "disclose_recording", "identify_org", "verify_confirmed",
+                   "offer_escalation", "grievance_info", "acknowledge_optout"]
+
+# How to treat findings that rest on the model NOT seeing something (a disclosure, an escalation
+# offer, a verification). "review": route to L2 / human (FAIL is reserved for presence-based
+# violations and deterministic rules). "fail": treat as confirmed violations.
+absence_findings = "review"
+
+[judge]                             # L2 (LLM judge) routing for the REVIEW band
+max_calls_per_minute = 600
+daily_budget_calls = 20000
+
+[severity]
+VG-01 = "critical"
+VG-02 = "high"
+VG-03 = "critical"
+VG-04 = "high"
+VG-05 = "critical"
+VG-06 = "high"
+VG-07 = "critical"
+VG-08 = "critical"
+VG-09 = "critical"
+VG-10 = "high"
+VG-11 = "critical"
+VG-12 = "critical"
+VG-13 = "high"
+VG-14 = "medium"
