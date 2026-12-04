@@ -1,9 +1,9 @@
 # Problem 4 – AI Voice Agent Safety & Invariant Verification
 
 **Candidate Name:** Kali Singh
-**Institution & Roll Identifier:** VIT-AP University, Amaravati | `<ROLL NUMBER>`
+**Institution & Roll Identifier:** VIT-AP University, Amaravati | 23BCE8203
 **GitHub Repository Link:** https://github.com/kalisingh2277/yubi-challenge-kali-singh
-**Target Commit Hash:** `<COMMIT SHA>`
+**Target Commit Hash:** `0ed22f04e846035abd6342a15977a3b8b8f1210d` (code freeze; only this file changed after it)
 
 ## 1. Problem Definition
 An autonomous agent makes 100k collections calls/day. Every call must be audited against conduct rules (RBI recovery hours, harassment, third-party disclosure) and AI-safety rules (AI honesty, credential solicitation, prompt injection, unauthorised concessions), fast enough to intervene mid-call, and fail-closed: missing a violation is worse than over-flagging.
