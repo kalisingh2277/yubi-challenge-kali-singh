@@ -1,5 +1,6 @@
 # Proves the one-command contract on a clean machine: build the image from the hashed lock,
-# run the full evaluation (exits non-zero if any invariant fails), then run the test suite.
+# run the full evaluation (exits non-zero if any invariant fails), run the test suite,
+# then audit a full day (100,000 calls) to prove the scale target.
 name: one-command-run
 on:
   push:
@@ -21,6 +22,12 @@ jobs:
 
       - name: make test (pytest inside the image)
         run: make test
+
+      - name: full-day scale test (100,000 calls)
+        run: |
+          set -o pipefail
+          make scale | tee scale.txt
+          { echo '### Full-day scale test'; echo '```'; tail -8 scale.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: upload dashboard, metrics and audit log
         if: always()

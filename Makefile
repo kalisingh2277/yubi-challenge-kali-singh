@@ -3,7 +3,7 @@ PY    ?= python3
 UID   := $(shell id -u)
 GID   := $(shell id -g)
 
-.PHONY: run build test local local-test stream audit-sample clean help
+.PHONY: run build scale test local local-test stream audit-sample clean help
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/\t/'
@@ -14,6 +14,9 @@ run: build       ## ONE COMMAND: build image (pinned deps + model) and run the f
 
 build:           ## build the container image
 	docker build -t $(IMAGE) .
+
+scale: build     ## full-day scale test: generate + audit 100,000 calls (~2-3 min)
+	docker run --rm --entrypoint python $(IMAGE) -m voiceguard.scale
 
 test: build      ## run the automated test suite inside the image
 	docker run --rm --entrypoint python $(IMAGE) -m pytest -q

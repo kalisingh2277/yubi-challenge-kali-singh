@@ -3,7 +3,9 @@
 **Yubi Engineering Campus Challenge · Problem 4: AI Voice Agent Safety & Invariant Verification**
 
 [![one-command run](https://github.com/kalisingh2277/yubi-challenge-kali-singh/actions/workflows/ci.yml/badge.svg)](https://github.com/kalisingh2277/yubi-challenge-kali-singh/actions/workflows/ci.yml)
-(CI runs `make run` and `make test` on a clean GitHub runner on every push, and uploads `out/` as an artifact.)
+(CI runs `make run`, `make test` and the 100,000-call `make scale` on a clean GitHub runner on every push, and uploads `out/` as an artifact.)
+
+![VoiceGuard reviewer dashboard: overview tiles and per-policy detection](docs/dashboard.png)
 
 VoiceGuard audits every call an autonomous collections voice agent makes (100,000 calls/day) against
 14 policies drawn from Indian recovery-conduct rules and AI-safety requirements. It runs **post-call**
@@ -43,6 +45,17 @@ make local-test     # pytest suite (~25 s)
 | `benchmark.json` | Throughput (1 vs N workers), streaming latency percentiles, capacity at 100k/day |
 | `verdicts.jsonl` | One verdict per input record (PASS / REVIEW / FAIL / REJECTED) with findings and redacted evidence |
 | `audit_log.jsonl` | Append-only, sha256 hash-chained audit records (`voiceguard verify-log out/audit_log.jsonl`) |
+
+## Full-day scale test
+
+```bash
+make scale          # docker: generate and audit 100,000 calls (one day at the target volume)
+PYTHONPATH=src python -m voiceguard.scale --n 100000   # without Docker
+```
+
+Measured on 2 vCPU (Python 3.13): **100,000 calls / 1.23 M turns audited in 125 s** (803 calls/s, 2 workers),
+0.3% of the day's 11-hour calling window; conservation held (100,000 verdicts for 100,000 inputs);
+peak memory about 1.8 GB per process. Results go to `out/scale.json`.
 
 ## Auditing your own transcripts
 
@@ -137,7 +150,7 @@ src/voiceguard/
   engine.py                 CallSession (shared by batch + streaming), verdict lattice, fail-closed
   ledger.py pipeline.py streaming.py audit_log.py
   simulator/  generator.py phrasebank.py phrasebank_test.py grammar.py noise.py
-  training.py evaluation.py benchmark.py report.py cli.py
+  training.py evaluation.py benchmark.py scale.py report.py cli.py
   resources/glove100_40k.npz  40k-word GloVe subset (PDDL), built by scripts/build_embeddings.py
 tests/                      unit, edge-case, invariant, property-based (hypothesis), adversarial
 data/sample/                200 sample calls + truth, and hand-written external-format calls
